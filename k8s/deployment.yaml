@@ -1,0 +1,58 @@
+# Runs the Wisecow app in the cluster: 3 copies (pods) of the same
+# container, so if one copy stops, the other two keep answering.
+#
+# This file was NOT applied to a real cluster. It was checked on this
+# machine by reading it as YAML. To use it you need a cluster and the
+# image built by the GitHub Actions workflow (see .github/workflows/).
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wisecow
+  labels:
+    app: wisecow
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: wisecow
+  template:
+    metadata:
+      labels:
+        app: wisecow
+    spec:
+      containers:
+        - name: wisecow
+          # Built and pushed by .github/workflows/build-deploy.yaml.
+          # Replace with your own registry/image name if yours differs.
+          image: ghcr.io/vinod-codes/wisecow-devops-accuknox:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4499
+          # CPU and memory limits matter here: the autoscaler (hpa.yaml)
+          # scales on CPU percentage, and it can only do that math when
+          # every container says how much CPU it asks for.
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          # Liveness probe: "is this copy still alive?" If it stops
+          # answering, Kubernetes restarts it (auto heal).
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 4499
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          # Readiness probe: "is this copy ready to take visitors?"
+          # A copy that is still starting up gets no traffic until it
+          # answers, so visitors never hit a half-ready copy.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 4499
+            initialDelaySeconds: 3
+            periodSeconds: 5

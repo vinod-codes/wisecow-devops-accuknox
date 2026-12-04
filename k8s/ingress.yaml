@@ -1,0 +1,42 @@
+# Lets the outside world reach Wisecow over HTTPS (TLS).
+#
+# How it works: visitors open https://wisecow.example.com. The Ingress
+# ends the TLS (encrypted) connection using the certificate stored in
+# the Secret called "wisecow-tls", then forwards plain HTTP to the
+# wisecow Service on port 80 inside the cluster.
+#
+# BEFORE YOU USE THIS, change two things:
+#   1. wisecow.example.com -> your real domain name (in both places).
+#   2. Create the "wisecow-tls" Secret from a real certificate. The
+#      easy way is cert-manager with Let's Encrypt; it creates and
+#      renews the Secret for you. No certificate is included here and
+#      none was faked: without a real certificate, TLS does not work.
+#
+# This file was NOT applied to a real cluster. It was checked on this
+# machine by reading it as YAML.
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wisecow
+  labels:
+    app: wisecow
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - wisecow.example.com
+      secretName: wisecow-tls
+  rules:
+    - host: wisecow.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wisecow
+                port:
+                  number: 80

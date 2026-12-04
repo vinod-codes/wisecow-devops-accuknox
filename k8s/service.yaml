@@ -1,0 +1,22 @@
+# Gives the Wisecow pods one steady address inside the cluster.
+# Visitors (and the Ingress) talk to this Service on port 80, and it
+# forwards the request to port 4499 on a healthy pod. Pods can come and
+# go; this address never changes.
+#
+# This file was NOT applied to a real cluster. It was checked on this
+# machine by reading it as YAML.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: wisecow
+  labels:
+    app: wisecow
+spec:
+  type: ClusterIP
+  selector:
+    app: wisecow
+  ports:
+    - name: http
+      port: 80
+      targetPort: 4499

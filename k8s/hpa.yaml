@@ -1,0 +1,32 @@
+# Auto-scaling for Wisecow: watches the average CPU use of the pods and
+# adds or removes copies to keep it near 70%.
+#
+#   - Quiet times: 2 copies (the minimum).
+#   - Busy times: up to 6 copies (the maximum).
+#   - It can only do this math because deployment.yaml sets a CPU
+#     request (100m) on every container.
+#
+# Needs metrics-server running in the cluster, or Kubernetes has no CPU
+# numbers to scale on. This file was NOT applied to a real cluster. It
+# was checked on this machine by reading it as YAML.
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: wisecow
+  labels:
+    app: wisecow
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: wisecow
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
