@@ -1,0 +1,31 @@
+2026-12-04 09:00:01 INFO Application started on port 4499
+2026-12-04 09:00:02 INFO Connected to database
+2026-12-04 09:00:05 INFO Health check passed
+2026-12-04 09:01:10 WARNING Disk usage above 85%
+2026-12-04 09:02:14 ERROR Connection refused to database
+2026-12-04 09:02:15 ERROR Connection refused to database
+2026-12-04 09:02:16 ERROR Connection refused to database
+2026-12-04 09:02:17 ERROR Connection refused to database
+2026-12-04 09:02:18 ERROR Connection refused to database
+2026-12-04 09:03:20 INFO Retrying database connection
+2026-12-04 09:03:21 INFO Connected to database
+2026-12-04 09:04:02 WARNING Failed login attempt for user admin
+2026-12-04 09:04:03 WARNING Failed login attempt for user admin
+2026-12-04 09:04:04 WARNING Failed login attempt for user admin
+2026-12-04 09:04:05 WARNING Failed login attempt for user admin
+2026-12-04 09:05:11 ERROR Timeout waiting for response from payment service
+2026-12-04 09:05:12 ERROR Timeout waiting for response from payment service
+2026-12-04 09:05:13 ERROR Timeout waiting for response from payment service
+2026-12-04 09:06:30 INFO Payment service recovered
+2026-12-04 09:07:00 DEBUG Cache cleared, 128 entries removed
+2026-12-04 09:08:44 ERROR Disk write failed: no space left on device
+2026-12-04 09:09:15 INFO Cleanup job finished
+2026-12-04 09:10:02 WARNING Memory usage above 80%
+2026-12-04 09:11:26 ERROR Connection refused to database
+2026-12-04 09:12:00 INFO Scheduled backup completed
+this line is broken and has no timestamp at all
+2026-12-04 09:13:40 INFO User vinod logged in
+2026-12-04 09:14:55 WARNING Disk usage above 85%
+2026-12-04 09:15:31 ERROR Timeout waiting for response from payment service
+random text with no shape whatsoever
+2026-12-04 09:16:10 INFO Application shutting down
