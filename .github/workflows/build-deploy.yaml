@@ -1,0 +1,78 @@
+# Build and deploy Wisecow, automatically, on every push to main.
+#
+# Two jobs:
+#   1. build -- builds the Docker image from the Dockerfile and pushes it
+#      to the GitHub Container Registry (ghcr.io) with two tags: the
+#      commit's short SHA, and "latest".
+#   2. deploy -- applies the Kubernetes manifests in k8s/ to the cluster
+#      and waits until the new version is running. It only runs after the
+#      build job succeeds.
+#
+# The deploy job needs a cluster and one secret in the repo settings:
+#   KUBECONFIG -- the cluster's kubeconfig file contents.
+# Without a cluster and that secret, the deploy job cannot run. It has
+# never run anywhere: no cluster exists for this project and no deploy
+# was attempted. The build job is the part that runs on every push.
+
+name: Build and Deploy Wisecow
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "wisecow.sh"
+      - "k8s/**"
+      - ".github/workflows/build-deploy.yaml"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Build and push image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Log in to the GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/vinod-codes/wisecow-devops-accuknox:latest
+            ghcr.io/vinod-codes/wisecow-devops-accuknox:${{ github.sha }}
+
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    needs: build
+    environment: production
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Write the cluster credentials
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Apply the manifests
+        run: kubectl apply -f k8s/
+
+      - name: Wait until the new version is running
+        run: kubectl rollout status deployment/wisecow --timeout=120s
